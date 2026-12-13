@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Protocol</key>
+        <string>sftp</string>
+        <key>Vendor</key>
+        <string>pethost-sftp</string>
+        <key>Description</key>
+        <string>Pethost (SFTP)</string>
+        <key>Default Nickname</key>
+        <string>Pethost</string>
+        <key>Default Hostname</key>
+        <string></string>
+        <key>Hostname Configurable</key>
+        <true/>
+        <key>Hostname Placeholder</key>
+        <string>&lt;machine&gt;.pethost.network</string>
+        <key>Default Port</key>
+        <string>22</string>
+        <key>Port Configurable</key>
+        <false/>
+        <key>Username Configurable</key>
+        <true/>
+        <key>Username Placeholder</key>
+        <string>&lt;service&gt;.&lt;project&gt;</string>
+        <key>Password Configurable</key>
+        <false/>
+        <key>Anonymous Configurable</key>
+        <false/>
+        <key>Kerberos Configurable</key>
+        <false/>
+        <key>Help</key>
+        <string>https://docs.cyberduck.io/protocols/sftp/pethost/</string>
+    </dict>
+</plist>
