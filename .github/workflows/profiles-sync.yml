@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install Cyberduck CLI
         run: |
-          echo -e "deb https://s3.amazonaws.com/repo.deb.cyberduck.io stable main" | sudo tee /etc/apt/sources.list.d/cyberduck.list > /dev/null
-          sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys FE7097963FEFBE72
+          sudo curl -fsSL --retry 3 -o /etc/apt/keyrings/cyberduck.asc "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xDC9028103CF5FCB63E1C8409F7FAE1F32DA69515"
+          echo "deb [signed-by=/etc/apt/keyrings/cyberduck.asc] https://s3.amazonaws.com/repo.deb.cyberduck.io stable main" | sudo tee /etc/apt/sources.list.d/cyberduck.list > /dev/null
           sudo apt-get update
           sudo apt-get -y install duck
       - name: Upload changed connection profiles to s3:/profiles.cyberduck.io
