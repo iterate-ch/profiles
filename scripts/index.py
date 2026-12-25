@@ -2,21 +2,27 @@
 """
 Regenerate index.json in the profiles S3 bucket.
 
-Usage: python3 scripts/index.py
+Usage: python3 scripts/index.py [--delete-removed DIRECTORY]
+
+With --delete-removed, profiles in the bucket with no matching file in DIRECTORY
+are deleted before the index is generated.
 
 Reads AWS credentials from the environment (AWS_ACCESS_KEY_ID,
 AWS_SECRET_ACCESS_KEY) or any other boto3-supported credential source.
 """
 
+import argparse
 import base64
 import binascii
 import io
 import json
 import plistlib
 import sys
+import unicodedata
 import boto3
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from pathlib import Path
 from PIL import Image
 
 BUCKET = "profiles.cyberduck.io"
@@ -50,7 +56,28 @@ def _fetch(key, version_id):
         return None
 
 
+def _delete_removed(directory):
+    """Delete profiles from the bucket no longer maintained in directory."""
+    maintained = {unicodedata.normalize("NFC", p.name) for p in Path(directory).glob(f"*{SUFFIX}")}
+    if not maintained:
+        sys.exit(f"No profiles found in {directory}")
+    paginator = s3.get_paginator("list_object_versions")
+    for page in paginator.paginate(Bucket=BUCKET):
+        for v in page.get("Versions", []):
+            key = v["Key"]
+            if v["IsLatest"] and key.endswith(SUFFIX) and unicodedata.normalize("NFC", key) not in maintained:
+                print(f"Deleting {key}")
+                s3.delete_object(Bucket=BUCKET, Key=key)
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Regenerate index.json in the profiles S3 bucket.")
+    parser.add_argument("--delete-removed", metavar="DIRECTORY",
+                        help="delete profiles from the bucket with no matching file in DIRECTORY")
+    args = parser.parse_args()
+    if args.delete_removed is not None:
+        _delete_removed(args.delete_removed)
+
     # Group all versions by key, preserving per-version ETag/LastModified
     paginator = s3.get_paginator("list_object_versions")
     versions_by_key: dict[str, list] = {}

@@ -12,23 +12,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Install Cyberduck CLI
-        run: |
-          sudo curl -fsSL --retry 3 -o /etc/apt/keyrings/cyberduck.asc "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xDC9028103CF5FCB63E1C8409F7FAE1F32DA69515"
-          echo "deb [signed-by=/etc/apt/keyrings/cyberduck.asc] https://s3.amazonaws.com/repo.deb.cyberduck.io stable main" | sudo tee /etc/apt/sources.list.d/cyberduck.list > /dev/null
-          sudo apt-get update
-          sudo apt-get -y install duck
       - name: Upload changed connection profiles to s3:/profiles.cyberduck.io
-        run: |
-          scripts/sync-latest.sh .
+        uses: iterate-ch/cyberduck-cli-action@v1
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      - name: Regenerate index.json
+          USERNAME: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          PASSWORD: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # Required to read filenames with non-ASCII characters
+          LC_ALL: C.UTF-8
+          s3.metadata.default: Content-Type=application/xml
+        with:
+          mode: upload
+          url: s3:/profiles.cyberduck.io/
+          path: '*.cyberduckprofile'
+          args: --existing compare
+      - name: Delete removed connection profiles and regenerate index.json
         run: |
           pip3 install boto3 botocore[crt] Pillow
-          python3 scripts/index.py
+          python3 scripts/index.py --delete-removed .
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-west-1
+      - name: Purge CDN
+        uses: iterate-ch/cyberduck-cli-action@v1
+        env:
+          USERNAME: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          PASSWORD: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        with:
+          mode: purge
+          url: s3:/profiles.cyberduck.io/
