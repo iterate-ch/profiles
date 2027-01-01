@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Protocol</key>
+        <string>sftp</string>
+        <key>Vendor</key>
+        <string>filefeed-sftp</string>
+        <key>Description</key>
+        <string>FileFeed (SFTP)</string>
+        <key>Default Nickname</key>
+        <string>FileFeed</string>
+        <key>Default Hostname</key>
+        <string>sftp.filefeed.io</string>
+        <key>Hostname Configurable</key>
+        <true/>
+        <key>Default Port</key>
+        <string>22</string>
+        <key>Port Configurable</key>
+        <false/>
+        <key>Username Configurable</key>
+        <true/>
+        <key>Password Configurable</key>
+        <true/>
+        <key>Anonymous Configurable</key>
+        <false/>
+        <key>Kerberos Configurable</key>
+        <false/>
+        <key>Help</key>
+        <string>https://docs.filefeed.io/automated-flows/sftp-clients</string>
+    </dict>
+</plist>
